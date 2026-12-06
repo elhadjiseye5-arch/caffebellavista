@@ -43,10 +43,8 @@
   // Accueil : le ciel et le message suivent l'heure de Dakar
   function renderWelcome() {
     var s = S.settings, h = new Date().getHours();
-    var mood = h >= 6 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night";
-    var v = $("#vista");
-    v.className = "vista " + mood + (s.heroImage ? " photo" : "");
-    v.style.backgroundImage = s.heroImage ? "url('" + s.heroImage.replace(/'/g, "") + "')" : "";
+    // une photo d'accueil choisie par le gérant remplace la photo par défaut
+    $("#vista").style.backgroundImage = s.heroImage ? "url('" + s.heroImage.replace(/'/g, "") + "')" : "";
     var greet = h < 11 && h >= 5 ? "Bonjour Dakar." : h < 15 && h >= 11 ? "C'est l'heure du déjeuner." : h < 18 && h >= 15 ? "Une petite faim ?" : "Bonsoir Dakar.";
     $("#greet").textContent = s.isOpen ? greet : "On se retrouve bientôt.";
     var eta = s.deliveryTime || "35 à 45 min";

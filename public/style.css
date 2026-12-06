@@ -49,40 +49,20 @@ body.home .top{position:fixed;left:0;right:0}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#46d483;margin-right:5px;vertical-align:1px}
 .dot.off{background:#ff6b6b}
 
-/* ---------- accueil : la vue sur la mer */
-.vista{position:relative;color:#fff;background:var(--sea) center/cover no-repeat;overflow:hidden;min-height:520px;display:flex;align-items:flex-start}
-.vista .scene{position:absolute;inset:0;width:100%;height:100%}
-.vista.photo .scene{display:none}
-.vista.photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,59,74,.15) 0,rgba(18,59,74,.55) 55%,rgba(18,59,74,.9) 100%)}
+/* ---------- accueil : photo du restaurant */
+.vista{position:relative;color:#fff;overflow:hidden;min-height:540px;display:flex;align-items:flex-start;
+  background:#2a1a10 url(/img/hero-tall.jpg) center 60%/cover no-repeat;
+  background-image:image-set(url(/img/hero-tall.webp) type("image/webp"),url(/img/hero-tall.jpg) type("image/jpeg"))}
+/* voile brun café : sombre derrière le texte, transparent sur le plat, puis sous la carte */
+.vista::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(32,19,11,.86) 0%,rgba(32,19,11,.72) 34%,rgba(32,19,11,.18) 62%,rgba(32,19,11,.05) 78%,rgba(32,19,11,.4) 100%)}
 .vista-inner{position:relative;z-index:1;padding:76px 20px 170px;width:100%}
 .medal img{width:112px;height:112px;border-radius:50%;background:#fff;display:block;margin:0 0 16px;
   box-shadow:0 0 0 5px rgba(255,255,255,.22),0 18px 40px -12px rgba(0,0,0,.55)}
-.hello{margin:0 0 6px;font-size:15px;font-weight:600;color:#ffe2ad;letter-spacing:.01em}
+.hello{margin:0 0 6px;font-size:15px;font-weight:600;color:#f6c98f;letter-spacing:.01em}
 .vista h1{font-family:var(--serif);font-weight:800;font-size:clamp(38px,11vw,64px);line-height:.95;letter-spacing:-.03em;margin:0;max-width:11ch;text-wrap:balance;
-  text-shadow:0 2px 24px rgba(10,30,40,.35)}
-.lede{margin:12px 0 0;font-size:17px;line-height:1.45;max-width:34ch;color:#eef6f5;text-shadow:0 1px 10px rgba(10,30,40,.4)}
-/* ciel selon l'heure */
-.vista .s1{stop-color:#123b4a}.vista .s2{stop-color:#7a3f6b}.vista .s3{stop-color:#f4a62a}
-.vista .w1{stop-color:#1f6f78}.vista .w2{stop-color:#123b4a}
-.vista .disc{fill:#ffcf6b}
-.vista .sun{transform-box:fill-box;transform-origin:center;transition:transform .6s}
-.vista .shine{stroke:#ffd98a;stroke-width:2.5;stroke-linecap:round;opacity:.7}
-.vista .wave.a{fill:#1a5a66;opacity:.9}.vista .wave.b{fill:#123b4a}
-.vista .phare{fill:#0e2f3b}.vista .lamp{fill:#ffe9a8}
-.vista .stars{fill:#fff;opacity:0}.vista.night .stars{opacity:.85}
-.vista.day .s1{stop-color:#1d6f86}.vista.day .s2{stop-color:#3f97a8}.vista.day .s3{stop-color:#f3cf86}
-.vista.day .sun{transform:translate(100px,-140px) scale(.8)}
-.vista.day .lede,.vista.day h1{text-shadow:0 2px 18px rgba(8,40,52,.55)}.vista.day .disc{fill:#fff1c2}.vista.day .shine{opacity:.25}
-.vista.day .w1{stop-color:#2a93a0}.vista.day .wave.a{fill:#1f7a86}.vista.day .wave.b{fill:#17606d}.vista.day .phare{fill:#174c59}.vista.day .lamp{opacity:0}
-.vista.night .s1{stop-color:#0d2735}.vista.night .s2{stop-color:#1a4658}.vista.night .s3{stop-color:#3d6a78}
-.vista.night .sun{transform:translate(60px,-110px) scale(.6)}.vista.night .disc{fill:#f6f1de}.vista.night .shine{opacity:.35;stroke:#f6f1de}
-.vista.night .lamp{filter:drop-shadow(0 0 6px #ffe9a8)}
-@media (prefers-reduced-motion:no-preference){
-  .vista .sun{animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes rise{from{translate:0 26px;opacity:.4}}
-  .vista.night .lamp{animation:blink 3.2s ease-in-out infinite}
-  @keyframes blink{50%{opacity:.35}}
-}
+  text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.lede{margin:12px 0 0;font-size:17px;line-height:1.45;max-width:34ch;color:#fbf3ea;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 
 /* ---------- plat vedette, servi dans l'assiette */
 .feature{position:relative;z-index:2;margin:-70px 14px 0;background:var(--card);border-radius:28px;padding:18px;
@@ -240,8 +220,10 @@ body.home .top{position:fixed;left:0;right:0}
 
 @media (min-width:720px){
   .today-card{flex-basis:40%}
-  .vista{min-height:560px}
-  .vista-inner{padding-top:90px}
+  .vista{min-height:600px;background-position:center 55%;
+    background-image:url(/img/hero-wide.jpg);background-image:image-set(url(/img/hero-wide.webp) type("image/webp"),url(/img/hero-wide.jpg) type("image/jpeg"))}
+  .vista::before{background:linear-gradient(90deg,rgba(32,19,11,.85) 0%,rgba(32,19,11,.6) 38%,rgba(32,19,11,.08) 70%),linear-gradient(180deg,transparent 70%,rgba(32,19,11,.35))}
+  .vista-inner{padding-top:96px}
   .medal img{width:136px;height:136px}
   .feature{margin:-90px auto 0;max-width:640px;grid-template-columns:180px 1fr;padding:24px}
   .plate{width:170px;height:170px}.plate .emo{font-size:84px}

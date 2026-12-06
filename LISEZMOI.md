@@ -51,9 +51,9 @@ Ouvrez ensuite http://localhost:8080. En local, les données sont enregistrées 
 ## La page d'accueil
 
 - Le **logo** (dossier `public/img/`) apparaît en grand dans l'accueil, dans la barre du haut quand on fait défiler la page, dans l'onglet du navigateur et sur l'écran d'accueil du téléphone.
-- Le ciel de l'accueil suit l'heure : jour, coucher de soleil (17 h – 19 h), puis nuit étoilée avec le phare des Mamelles allumé.
+- Le fond de l'accueil est une photo du restaurant, retouchée et en deux formats : `public/img/hero-tall` pour les téléphones, `public/img/hero-wide` pour les ordinateurs. Le message d'accueil change selon l'heure.
 - Le premier plat coché « Plat du jour » est mis en vedette dans l'assiette. Les autres apparaissent dans « Aussi au menu aujourd'hui ».
-- Dans *Réglages*, vous pouvez changer le **délai de livraison affiché** et ajouter une **photo d'accueil**, qui remplace alors le dessin de la mer.
+- Dans *Réglages*, vous pouvez changer le **délai de livraison affiché** et ajouter une autre **photo d'accueil**, qui remplace alors la photo par défaut.
 - Le nombre de commandes du jour s'affiche à partir de 3 commandes.
 
 ## Bon à savoir

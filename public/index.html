@@ -14,6 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
+<link rel="preload" as="image" href="/img/hero-tall.webp" media="(max-width: 719px)">
+<link rel="preload" as="image" href="/img/hero-wide.webp" media="(min-width: 720px)">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -32,28 +34,6 @@
 
 <main id="shop">
   <section class="vista" id="vista" aria-label="Accueil">
-    <svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop class="s1" offset="0"/><stop class="s2" offset=".55"/><stop class="s3" offset=".86"/>
-        </linearGradient>
-        <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop class="w1" offset="0"/><stop class="w2" offset="1"/></linearGradient>
-      </defs>
-      <rect width="400" height="300" fill="url(#sky)"/>
-      <g class="stars"><circle cx="160" cy="40" r="1.2"/><circle cx="214" cy="22" r="1"/><circle cx="250" cy="62" r="1.4"/><circle cx="300" cy="30" r="1"/><circle cx="352" cy="58" r="1.2"/><circle cx="190" cy="88" r=".9"/><circle cx="380" cy="18" r="1"/><circle cx="276" cy="100" r=".8"/></g>
-      <g class="sun"><circle cx="236" cy="206" r="78" fill="url(#glow)"/><circle cx="236" cy="206" r="32" class="disc"/></g>
-      <rect y="208" width="400" height="92" fill="url(#sea)"/>
-      <path class="shine" d="M200 218h72M210 228h52M218 238h36M224 248h24"/>
-      <path class="wave a" d="M0 246c30-7 50-7 80 0s50 7 80 0 50-7 80 0 50 7 80 0 50-7 80 0v54H0z"/>
-      <path class="wave b" d="M0 266c25-6 45-6 70 0s45 6 70 0 45-6 70 0 45 6 70 0 45-6 70 0 45 6 50 0v34H0z"/>
-      <g class="phare">
-        <path d="M300 222c14-20 30-31 50-34 18-3 34 4 50 12v22z"/>
-        <rect x="353" y="150" width="10" height="40" rx="2"/>
-        <path d="M350 150h16l-3-8h-10z"/>
-        <circle class="lamp" cx="358" cy="146" r="3"/>
-      </g>
-    </svg>
     <div class="vista-inner wrap">
       <picture class="medal"><source srcset="/img/logo.webp" type="image/webp"><img src="/img/logo.png" width="120" height="120" alt="Café Bella Vista"></picture>
       <p class="hello" lang="wo">Dalal ak jàmm</p>
