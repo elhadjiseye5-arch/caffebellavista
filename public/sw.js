@@ -1,6 +1,6 @@
 /* Café Bella Vista — service worker : installation sur le téléphone et ouverture rapide, même en 3G faible.
    Changez VERSION à chaque grosse mise à jour pour vider l'ancien cache. */
-const VERSION = "bv-2026-12-06b";
+const VERSION = "bv-2026-12-06c";
 const SHELL = [
   "/", "/index.html", "/style.css", "/app.js", "/gerant.html", "/livreur.html",
   "/img/logo.webp", "/img/logo.png", "/img/favicon.png", "/img/icon-192.png",

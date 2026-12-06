@@ -32,16 +32,16 @@ img{display:block;max-width:100%}
 .price{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 
 /* ---------- en-tête */
-.top{position:sticky;top:0;z-index:20;background:var(--sea);color:#fff;
+.top{position:sticky;top:0;z-index:20;background:var(--brown);color:#fff;border-bottom:3px solid var(--caramel);
   display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none;transition:opacity .25s}
 .top.over .brand{opacity:0;pointer-events:none}
-.top{transition:background .25s}
+.top{transition:background .25s,border-color .25s}
 body.home .top{position:fixed;left:0;right:0}
-.top.over{background:transparent}
-.logo{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.top.over{background:transparent;border-bottom-color:transparent}
+.logo{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;display:block;box-shadow:0 0 0 2px var(--caramel)}
 .brand b{font-family:var(--serif);font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand small{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-size:12px;color:#f1d9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand > span:last-child{min-width:0}
 .ctl{display:contents}
 .icon-btn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none;text-decoration:none}
