@@ -297,5 +297,8 @@
     document.title = d.settings.name + " — Commander en ligne";
     if (S.form.zoneId && !S.zones.some(function (z) { return z.id === S.form.zoneId; })) S.form.zoneId = null;
     route();
-  }).catch(function () { $("#list").innerHTML = '<p class="section">Connexion impossible. Vérifiez votre internet et rechargez la page.</p>'; });
+  }).catch(function (e) {
+    var msg = /fetch|network|load/i.test(e.message) ? "Connexion impossible. Vérifiez votre internet et rechargez la page." : e.message;
+    $("#list").innerHTML = '<p class="section">' + esc(msg) + "</p>";
+  });
 })();

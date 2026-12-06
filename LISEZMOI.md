@@ -1,37 +1,55 @@
 # Caffe Bella Vista — commande en ligne
 
-Site de commande rapide pensé pour Dakar : menu du jour, commande en une seule page sans créer de compte, paiement Wave, Orange Money ou à la livraison, écran cuisine en temps réel, espace livreur et caisse des livreurs.
-
-## Lancer le site
-
-Il faut seulement **Python 3**, déjà installé sur Mac et Linux. Aucune autre installation n'est nécessaire.
-
-```bash
-python3 server.py
-```
+Site de commande rapide pensé pour Dakar : menu du jour, commande en une seule page sans créer de compte, paiement Wave, Orange Money ou à la livraison, écran cuisine qui se met à jour tout seul, espace livreur et caisse des livreurs.
 
 | Page | Adresse | Pour qui |
 |---|---|---|
-| Site client | `http://localhost:8080/` | Les clients |
-| Espace gérant | `http://localhost:8080/gerant.html` | Le restaurant (code PIN par défaut : **1234**) |
+| Site client | `/` | Les clients |
+| Espace gérant | `/gerant.html` | Le restaurant (code PIN par défaut : **1234**) |
 | Espace livreur | lien personnel envoyé depuis l'onglet « Livreurs » | Chaque livreur |
 
-Les données (commandes, menu, zones) sont enregistrées dans `data/db.json`. Pour repartir de zéro, il suffit de supprimer ce fichier.
+## Hébergement sur Vercel
 
-## À faire avant la mise en ligne
+Le site tourne sur Vercel. Les pages sont dans `public/` et le serveur est une fonction Python dans `api/index.py`. Les commandes, le menu, les photos et les vocaux sont enregistrés dans une base **Upstash Redis**, qui a une version gratuite.
+
+### Connecter la base de données (une seule fois)
+
+1. Sur vercel.com, ouvrez le projet **caffebellavista**.
+2. Ouvrez l'onglet **Storage**, cliquez sur **Create Database** (ou *Browse Marketplace*) et choisissez **Upstash → Redis**.
+3. Choisissez la formule gratuite et la région la plus proche (par exemple *Frankfurt*). Créez la base, puis **connectez-la au projet caffebellavista**, pour tous les environnements.
+4. Vercel ajoute alors tout seul les variables `KV_REST_API_URL` et `KV_REST_API_TOKEN`. Les noms `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` fonctionnent aussi.
+5. Ouvrez l'onglet **Deployments**, puis sur le dernier déploiement choisissez **⋯ → Redeploy**.
+
+Tant que la base n'est pas connectée, le site affiche « Base de données non connectée ».
+
+### Réglages du projet Vercel
+
+- *Framework Preset* : **Other**
+- *Build Command* et *Install Command* : laisser vides
+- *Output Directory* : `public`. C'est déjà indiqué dans `vercel.json`.
+
+## Tester sur son ordinateur
+
+```bash
+python3 dev.py
+```
+
+Ouvrez ensuite http://localhost:8080. En local, les données sont enregistrées dans `data/db.json`. Pour repartir de zéro, supprimez ce fichier.
+
+## À faire avant d'ouvrir au public
 
 1. **Changer le code PIN** dans *Réglages*.
-2. **Supprimer les livreurs de démo** (Moussa, Ibou) et créer les vrais : chacun reçoit alors un lien secret unique.
+2. **Supprimer les livreurs d'exemple** (Moussa, Ibou) et créer les vrais. Chacun reçoit un lien secret, à lui envoyer par WhatsApp.
 3. Renseigner le vrai téléphone, le numéro WhatsApp, les numéros Wave et Orange Money, et le **lien de paiement Wave Business** si vous en avez un.
-4. Mettre en ligne sur un petit serveur (VPS à environ 5 €/mois, ou Railway, Render…) avec un nom de domaine **en HTTPS**. Le HTTPS est obligatoire pour que « Ma position » et le message vocal fonctionnent sur les téléphones.
-5. Ajouter vos photos (voir ci-dessous).
-
-## Les photos
-
-Dans *Menu du jour*, touchez la vignette d'un plat pour choisir une photo. Elle est réduite automatiquement à 900 px, pour que le site reste rapide en 3G. Les photos de la page Instagram du restaurant peuvent être enregistrées sur le téléphone puis ajoutées ici.
+4. Remplacer le menu, les prix et les zones d'exemple. Ajoutez vos photos en touchant la vignette d'un plat dans *Menu du jour* : elles sont réduites automatiquement pour rester rapides en 3G.
 
 ## Les paiements
 
-- **À la livraison** (choix par défaut) : le livreur encaisse le client, garde ses frais et reverse le reste au gérant. L'onglet *Caisse livreurs* calcule ce que chaque livreur doit verser. On appuie sur « Versement reçu » quand l'argent est remis.
-- **Wave / Orange Money** : le client voit le montant et le numéro (ou le lien Wave), paie, puis appuie sur « J'ai payé ». La commande affiche alors « à vérifier » chez le gérant, qui confirme avec « Paiement reçu ».
-- Pour une confirmation **automatique**, il faut un compte marchand Wave Business ou Orange Money avec accès à leur API. Cela pourra être ajouté plus tard au serveur.
+- **À la livraison** (choix par défaut) : le livreur encaisse le client, garde ses frais et reverse le reste. L'onglet *Caisse livreurs* calcule ce que chaque livreur doit. On appuie sur « Versement reçu » quand l'argent est remis.
+- **Wave / Orange Money** : le client voit le montant et le numéro (ou le lien Wave), paie, puis appuie sur « J'ai payé ». Le gérant vérifie et confirme avec « Paiement reçu ».
+
+## Bon à savoir
+
+- L'écran gérant se met à jour **toutes les 6 secondes** et sonne à chaque nouvelle commande. Touchez une fois le bandeau jaune pour activer la sonnerie : c'est une règle des navigateurs.
+- Les vocaux des clients sont effacés automatiquement après 30 jours.
+- L'écran gérant affiche les commandes des 3 derniers jours. La caisse des livreurs, elle, garde tout ce qui n'a pas été versé.

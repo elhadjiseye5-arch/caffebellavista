@@ -124,19 +124,30 @@ function login(err){
 
 function refresh(first){
   return api("/api/admin/state").then(function(d){
-    if(first){localStorage.setItem("bv_pin",PIN);connect();d.orders.forEach(function(o){seen[o.id]=1})}
-    D=d;if(!draft||first)resetDraft();render();
+    D=d;d.orders.forEach(function(o){known[o.id]=1});
+    if(first){localStorage.setItem("bv_pin",PIN);d.orders.forEach(function(o){seen[o.id]=1});connect()}
+    if(!draft||first)resetDraft();render();
   }).catch(function(e){if(e.code===401){localStorage.removeItem("bv_pin");login(PIN?"Code incorrect":"")}else toast("Connexion perdue…")});
 }
 function resetDraft(){draft=JSON.parse(JSON.stringify({menu:D.menu,categories:D.categories,zones:D.zones,drivers:D.drivers,settings:D.settings}))}
 
+// Actualisation automatique toutes les 6 s (Vercel ne garde pas de connexion ouverte)
+var known={}, lastSig="";
 function connect(){
-  if(es)es.close();
-  es=new EventSource("/api/admin/stream?pin="+encodeURIComponent(PIN));
-  es.onmessage=function(e){var m=JSON.parse(e.data);
-    if(m.type==="new"){ding();toast("🔔 Nouvelle commande !")}
-    api("/api/admin/state").then(function(d){D=d;if(tab==="orders"||tab==="cash")render();else renderHeader()});
-  };
+  if(es)return;
+  D.orders.forEach(function(o){known[o.id]=1});
+  es=setInterval(function(){
+    if(document.activeElement&&document.activeElement.tagName==="SELECT")return; // ne pas fermer une liste ouverte
+    api("/api/admin/state").then(function(d){
+      var fresh=d.orders.filter(function(o){return !known[o.id]});
+      fresh.forEach(function(o){known[o.id]=1});
+      if(fresh.length){ding();toast("🔔 Nouvelle commande !")}
+      var sig=JSON.stringify([d.orders,d.balances,d.settlements]);
+      D=d;
+      if(sig!==lastSig&&(tab==="orders"||tab==="cash"))render();else renderHeader();
+      lastSig=sig;
+    }).catch(function(){});
+  },6000);
 }
 
 // ---------- rendu
