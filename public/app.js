@@ -155,7 +155,7 @@
       '<div class="seg"><button data-mode="0" class="' + (f.pickup ? "" : "on") + '">🛵 Livraison</button><button data-mode="1" class="' + (f.pickup ? "on" : "") + '">🥡 À emporter</button></div>' +
       (f.pickup ? '<p class="muted" style="margin:0">Récupérez votre commande au restaurant : ' + esc(s.address) + "</p>" :
         '<div class="zones">' + S.zones.map(function (x) {
-          return '<button data-zone="' + x.id + '" class="' + (x.id === f.zoneId ? "on" : "") + '">' + esc(x.name) + "<small>Livraison " + F(x.fee) + "</small></button>";
+          return '<button data-zone="' + x.id + '" class="' + (x.id === f.zoneId ? "on" : "") + '">' + esc(x.name).split(" / ").map(function (p) { return '<span class="nw">' + p + "</span>"; }).join(" / ") + "<small>Livraison " + F(x.fee) + "</small></button>";
         }).join("") + "</div>" +
         '<div style="margin-top:12px"><input class="field" id="f-landmark" placeholder="Repère : ex. derrière la pharmacie, portail vert" value="' + esc(f.landmark || "") + '">' +
         '<div class="helpers">' +
