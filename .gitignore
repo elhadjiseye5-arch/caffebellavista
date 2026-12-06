@@ -1,0 +1,9 @@
+# Données de production (commandes, clients) — ne jamais publier
+data/db.json
+data/db.json.tmp
+data/media/*
+!data/media/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+.DS_Store
+__pycache__/

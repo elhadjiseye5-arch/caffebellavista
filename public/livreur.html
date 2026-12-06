@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes courses — Caffe Bella Vista</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e3a4a">
+<link rel="stylesheet" href="/style.css">
+<style>
+.c{background:#fff;border-radius:18px;padding:14px;margin:12px 14px;border:1px solid var(--line)}
+.c .hd{display:flex;justify-content:space-between;align-items:center}
+.c .hd b{font-size:20px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.big .btn{min-height:56px;font-size:16px}
+.cash{background:#fff7e0;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700;font-size:17px}
+.st{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:7px;background:#e4eef2;color:var(--sea)}
+.sum{margin:12px 14px;background:var(--sea);color:#fff;border-radius:18px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum small{opacity:.7;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.sum b{display:block;font-size:20px}
+audio{width:100%;margin-top:8px;height:36px}
+</style>
+</head>
+<body>
+<header class="top"><span class="logo">BV</span><span class="brand"><span><b id="who">Mes courses</b><small id="rest"></small></span></span>
+<button class="icon-btn" id="reload" aria-label="Actualiser" style="color:#fff;font-size:20px">⟳</button></header>
+<div id="app" class="wrap"><p class="c">Chargement…</p></div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},K=new URLSearchParams(location.search).get("k")||"",D=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function F(n){return (n||0).toLocaleString("fr-FR").replace(/ | /g," ")+" F"}
+function tel(p){return "tel:"+String(p||"").replace(/\s/g,"")}
+function toCollect(o){return o.payment==="cash"||o.paymentState!=="payee"?o.total:0}
+function load(){
+  fetch("/api/driver?k="+encodeURIComponent(K)).then(function(r){return r.json()}).then(function(d){
+    if(d.error){$("#app").innerHTML='<p class="c">'+esc(d.error)+'. Demandez votre lien au gérant.</p>';return}
+    D=d;render();
+  }).catch(function(){});
+}
+function render(){
+  $("#who").textContent="Salut "+D.driver.name+" 👋";
+  $("#rest").textContent=D.restaurant.name;
+  var b=D.balance||{owes:0,fees:0,orders:0};
+  var active=D.orders.filter(function(o){return o.status!=="livree"});
+  $("#app").innerHTML='<div class="sum"><div><small>Mes frais (non versés)</small><b>'+F(b.fees)+'</b></div><div><small>À remettre au gérant</small><b>'+(b.owes<0?"Il vous doit "+F(-b.owes):F(b.owes))+'</b></div></div>'+
+  (active.length?active.map(function(o){
+    var maps=o.gps?"https://www.google.com/maps/dir/?api=1&destination="+o.gps.lat+","+o.gps.lng:"";
+    return '<div class="c"><div class="hd"><b>'+esc(o.code)+'</b><span class="st">'+(o.status==="prete"?"À récupérer":"En route")+'</span></div>'+
+    '<p style="margin:8px 0 4px;font-size:17px"><b>'+esc(o.name)+'</b><br>📍 '+esc(o.zoneName)+(o.landmark?'<br><span class="muted">'+esc(o.landmark)+'</span>':'')+'</p>'+
+    (o.voice?'<div class="muted" style="font-size:13px">🎤 Vocal du client pour le trouver :</div><audio controls preload="none" src="'+esc(o.voice)+'"></audio>':'')+
+    '<p class="muted" style="font-size:14px;margin:6px 0">'+o.items.map(function(i){return i.qty+"× "+esc(i.name)}).join(" · ")+'</p>'+
+    '<div class="cash">💵 À encaisser : '+F(toCollect(o))+(toCollect(o)?'':' (déjà payé)')+' <span class="muted" style="font-weight:500;font-size:14px">· dont vos frais '+F(o.fee)+'</span></div>'+
+    '<div class="big"><a class="btn ok" href="'+tel(o.phone)+'">📞 Appeler</a>'+(maps?'<a class="btn dark" href="'+maps+'" target="_blank">🧭 Itinéraire</a>':'<a class="btn dark" href="https://wa.me/'+String(o.phone).replace(/\D/g,"").replace(/^(\d{9})$/,"221$1")+'?text='+encodeURIComponent("Bonjour, je suis le livreur de "+D.restaurant.name+". Pouvez-vous m\'envoyer votre position ?")+'" target="_blank">📍 Demander position</a>')+
+    (o.status==="prete"?'<button class="btn" data-pick="'+o.id+'" style="grid-column:span 2">J\'ai récupéré la commande</button>':
+     '<button class="btn" data-done="'+o.id+'" style="grid-column:span 2">✅ Livrée</button>')+'</div></div>'}).join(""):'<p class="c" style="text-align:center">Aucune course pour le moment. 🛵</p>')+
+  (D.orders.length>active.length?'<p class="muted" style="padding:0 16px;font-size:14px">Livrées non encore réglées : '+D.orders.filter(function(o){return o.status==="livree"}).map(function(o){return esc(o.code)}).join(", ")+'</p>':'');
+}
+function act(id,body){return fetch("/api/driver/orders/"+id+"?k="+encodeURIComponent(K),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(load)}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.id==="reload")return load();
+  if(t.dataset.pick)act(t.dataset.pick,{action:"pickup"});
+  if(t.dataset.done){var o=D.orders.find(function(x){return x.id===t.dataset.done});
+    var v=prompt("Montant encaissé chez le client (F) :",toCollect(o));if(v===null)return;act(o.id,{action:"delivered",collected:parseInt(v,10)||0})}
+});
+load();setInterval(load,20000);
+})();
+</script>
+</body>
+</html>

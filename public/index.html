@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caffe Bella Vista — Commander en ligne</title>
+<meta name="description" content="Menu du jour de Caffe Bella Vista. Commandez en 1 minute, payez avec Wave, Orange Money ou à la livraison.">
+<meta name="theme-color" content="#0e3a4a">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">
+    <span class="logo">BV</span>
+    <span><b id="r-name">Caffe Bella Vista</b><small id="r-open"><span class="dot"></span>Ouvert</small></span>
+  </a>
+  <a class="icon-btn" id="r-call" href="#" aria-label="Appeler le restaurant">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+  </a>
+  <a class="icon-btn" id="r-wa" href="#" aria-label="WhatsApp" style="background:#25d366">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.1z"/></svg>
+  </a>
+</header>
+
+<main id="shop">
+  <section class="hero">
+    <div class="wrap hero-head">
+      <div class="hero-date" id="today-date"></div>
+      <h1>Le menu <em>du jour</em><br>est servi.</h1>
+    </div>
+    <div class="wrap today-strip" id="today"></div>
+  </section>
+
+  <div class="wrap">
+    <div id="live-banner"></div>
+    <div id="again-banner"></div>
+  </div>
+
+  <nav class="cats" id="cats"></nav>
+  <div class="wrap" id="list"></div>
+  <p class="foot" id="foot"></p>
+  <div class="spacer"></div>
+</main>
+
+<main id="trackview" class="hidden"></main>
+
+<div class="cartbar hidden" id="cartbar">
+  <button class="btn" id="open-checkout">
+    <span><span class="count" id="cart-count">0</span>Commander</span>
+    <span class="price" id="cart-total">0 F</span>
+  </button>
+</div>
+
+<div class="sheet hidden" id="sheet"><div class="panel" id="panel"></div></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
