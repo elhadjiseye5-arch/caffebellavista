@@ -48,6 +48,22 @@ Ouvrez ensuite http://localhost:8080. En local, les données sont enregistrées 
 - **À la livraison** (choix par défaut) : le livreur encaisse le client, garde ses frais et reverse le reste. L'onglet *Caisse livreurs* calcule ce que chaque livreur doit. On appuie sur « Versement reçu » quand l'argent est remis.
 - **Wave / Orange Money** : le client voit le montant et le numéro (ou le lien Wave), paie, puis appuie sur « J'ai payé ». Le gérant vérifie et confirme avec « Paiement reçu ».
 
+## Historique et bilan comptable
+
+Dans *Commandes*, le bouton **Historique & bilan** affiche les comptes d'une période :
+
+- raccourcis **Aujourd'hui, Hier, 7 derniers jours, Cette semaine, Ce mois, Mois dernier, Cette année** ;
+- ou deux calendriers **Du / Au** pour choisir n'importe quelles dates, puis **Afficher**.
+
+On y trouve :
+- le nombre de commandes, les ventes des plats, les frais de livraison et le panier moyen ;
+- les **encaissements** par moyen de paiement (espèces, Wave, Orange Money), avec ce qui est payé et ce qui reste à confirmer ;
+- les **versements des livreurs** : total par livreur, puis le détail de chaque versement (date, nombre de courses, montant versé, frais gardés) ;
+- les ventes jour par jour (ou mois par mois sur une longue période), les plats les plus vendus et les commandes par zone ;
+- le détail des commandes, avec **Exporter pour Excel** (fichier .csv qui s'ouvre dans Excel) et **Imprimer le bilan**.
+
+Les versements comptent à partir de cette mise à jour : ceux enregistrés avant apparaissent aussi, dans la limite des 200 derniers.
+
 ## La page d'accueil
 
 - Le **logo** (dossier `public/img/`) apparaît en grand dans l'accueil, dans la barre du haut quand on fait défiler la page, dans l'onglet du navigateur et sur l'écran d'accueil du téléphone.

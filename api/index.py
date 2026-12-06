@@ -112,7 +112,25 @@ class RedisStore:
 
     # -- versements des livreurs
     def add_settlement(self, s):
-        self.pipe(["LPUSH", "bv:settlements", json.dumps(s, ensure_ascii=False)], ["LTRIM", "bv:settlements", 0, 199])
+        raw = json.dumps(s, ensure_ascii=False)
+        self.pipe(["LPUSH", "bv:settlements", raw], ["LTRIM", "bv:settlements", 0, 199],
+                  ["ZADD", "bv:settle", s["at"], raw])      # historique complet, pour les bilans
+
+    def orders_between(self, t0, t1, limit=6000):
+        ids = self.cmd("ZRANGE", "bv:idx", t0, t1, "BYSCORE", "LIMIT", 0, limit)
+        out = []
+        for i in range(0, len(ids), 300):
+            out += self._many(ids[i:i + 300])
+        return out
+
+    def settlements_between(self, t0, t1):
+        rows = [json.loads(x) for x in self.cmd("ZRANGE", "bv:settle", t0, t1, "BYSCORE")]
+        seen = {(r["at"], r["driverId"]) for r in rows}
+        for x in self.cmd("LRANGE", "bv:settlements", 0, -1):   # anciens versements (avant l'historique complet)
+            r = json.loads(x)
+            if t0 <= r["at"] <= t1 and (r["at"], r["driverId"]) not in seen:
+                rows.append(r)
+        return sorted(rows, key=lambda r: r["at"])
 
     def settlements(self):
         return list(reversed([json.loads(x) for x in self.cmd("LRANGE", "bv:settlements", 0, 99)]))
@@ -196,6 +214,15 @@ class FileStore:
     def settlements(self):
         with self.LOCK:
             return self._load()["settlements"][-100:]
+
+    def orders_between(self, t0, t1, limit=6000):
+        with self.LOCK:
+            L = sorted((o for o in self._load()["orders"].values() if t0 <= o["createdAt"] <= t1), key=lambda o: o["createdAt"])
+            return L[:limit]
+
+    def settlements_between(self, t0, t1):
+        with self.LOCK:
+            return [r for r in self._load()["settlements"] if t0 <= r["at"] <= t1]
 
     def put_media(self, name, mime, b64, ttl=None):
         self._tx(lambda db: db["media"].__setitem__(name, {"m": mime, "d": b64}))
@@ -404,8 +431,83 @@ def settle_driver(did, cfg):
         store().put_order(o)
     d = find(cfg["drivers"], did)
     store().add_settlement({"at": now_ms(), "driverId": did, "driver": d["name"] if d else "?",
-                            "orders": len(unsettled), "amount": b["owes"], "fees": b["fees"]})
+                            "orders": len(unsettled), "amount": b["owes"], "fees": b["fees"],
+                            "cash": b.get("cash", 0), "codes": [o["code"] for o in unsettled]})
 
+
+
+def day_of(ms):
+    return time.strftime("%Y-%m-%d", time.gmtime(ms / 1000))   # Dakar = UTC toute l'année
+
+
+def parse_day(txt, end=False):
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", txt or "")
+    if not m:
+        raise ApiError("Date invalide : utilisez AAAA-MM-JJ.")
+    import calendar
+    t = calendar.timegm((int(m.group(1)), int(m.group(2)), int(m.group(3)), 0, 0, 0)) * 1000
+    return t + 86400000 - 1 if end else t
+
+
+def build_report(t0, t1, cfg):
+    """Bilan d'une période : ventes, encaissements par moyen de paiement, versements des livreurs."""
+    orders = store().orders_between(t0, t1)
+    drivers = {d["id"]: d["name"] for d in cfg["drivers"]}
+    ok = [o for o in orders if o["status"] != "annulee"]
+    cancelled = [o for o in orders if o["status"] == "annulee"]
+    sales = sum(o["subtotal"] for o in ok)
+    fees = sum(o["fee"] for o in ok)
+
+    pay = {}
+    for key in ("cash", "wave", "om"):
+        L = [o for o in ok if o["payment"] == key]
+        paid = [o for o in L if o["paymentState"] == "payee"]
+        pay[key] = {"count": len(L), "total": sum(o["total"] for o in L),
+                    "paid": sum(o["total"] for o in paid), "pending": sum(o["total"] for o in L if o["paymentState"] != "payee")}
+
+    days = {}
+    t = t0
+    while t <= t1 and len(days) < 400:
+        days[day_of(t)] = {"day": day_of(t), "count": 0, "sales": 0, "fees": 0}
+        t += 86400000
+    for o in ok:
+        d = days.setdefault(day_of(o["createdAt"]), {"day": day_of(o["createdAt"]), "count": 0, "sales": 0, "fees": 0})
+        d["count"] += 1; d["sales"] += o["subtotal"]; d["fees"] += o["fee"]
+
+    dishes, zones = {}, {}
+    for o in ok:
+        for i in o["items"]:
+            x = dishes.setdefault(i["name"], {"name": i["name"], "qty": 0, "total": 0})
+            x["qty"] += i["qty"]; x["total"] += i["qty"] * i["price"]
+        z = zones.setdefault(o["zoneName"], {"name": o["zoneName"], "count": 0, "fees": 0, "total": 0})
+        z["count"] += 1; z["fees"] += o["fee"]; z["total"] += o["total"]
+
+    settle = store().settlements_between(t0, t1)
+    per_driver = {}
+    for r in settle:
+        x = per_driver.setdefault(r["driverId"], {"driver": r["driver"], "count": 0, "orders": 0, "amount": 0, "fees": 0})
+        x["count"] += 1; x["orders"] += r["orders"]; x["amount"] += r["amount"]; x["fees"] += r["fees"]
+
+    rows = [{"code": o["code"], "at": o["createdAt"], "name": o["name"], "phone": o["phone"], "zone": o["zoneName"],
+             "items": ", ".join("%d× %s" % (i["qty"], i["name"]) for i in o["items"]),
+             "subtotal": o["subtotal"], "fee": o["fee"], "total": o["total"], "payment": o["payment"],
+             "paymentState": o["paymentState"], "status": o["status"], "driver": drivers.get(o.get("driverId"), ""),
+             "settled": bool(o.get("settled"))} for o in orders]
+    return {
+        "from": day_of(t0), "to": day_of(t1), "truncated": len(orders) >= 6000,
+        "summary": {"orders": len(ok), "cancelled": len(cancelled), "delivered": sum(1 for o in ok if o["status"] == "livree"),
+                    "pickup": sum(1 for o in ok if o.get("pickup")), "sales": sales, "fees": fees, "total": sales + fees,
+                    "average": round(sales / len(ok)) if ok else 0,
+                    "cancelledValue": sum(o["subtotal"] for o in cancelled)},
+        "payments": pay,
+        "days": sorted(days.values(), key=lambda d: d["day"]),
+        "dishes": sorted(dishes.values(), key=lambda d: -d["total"]),
+        "zones": sorted(zones.values(), key=lambda z: -z["count"]),
+        "settlements": settle, "settlementsByDriver": list(per_driver.values()),
+        "settledTotal": sum(r["amount"] for r in settle), "settledFees": sum(r["fees"] for r in settle),
+        "outstanding": driver_balances(cfg, store().unsettled_orders()),
+        "orders": rows,
+    }
 
 # ===================================================================== HTTP
 class handler(BaseHTTPRequestHandler):
@@ -504,6 +606,16 @@ class handler(BaseHTTPRequestHandler):
                                    "zones": cfg["zones"], "drivers": cfg["drivers"], "orders": recent,
                                    "settlements": store().settlements(),
                                    "balances": driver_balances(cfg, store().unsettled_orders())})
+        if p == "/api/admin/report":
+            if not self.is_admin(cfg):
+                raise ApiError("code PIN incorrect", 401)
+            t0 = parse_day(qs.get("from", [""])[0])
+            t1 = parse_day(qs.get("to", [""])[0], end=True)
+            if t1 < t0:
+                raise ApiError("La date de fin est avant la date de début.")
+            if t1 - t0 > 400 * 86400000:
+                raise ApiError("Période trop longue : 400 jours au maximum.")
+            return self.send_json(build_report(t0, t1, cfg))
         if p == "/api/driver":
             d = self.driver_from(qs, cfg)
             if not d:
