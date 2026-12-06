@@ -201,15 +201,34 @@ class FileStore:
 _STORE = None
 
 
+def redis_credentials():
+    """Trouve la base Upstash quel que soit le préfixe choisi lors de la connexion sur Vercel
+    (KV_..., UPSTASH_REDIS_..., STORAGE_..., ou seulement REDIS_URL)."""
+    env = os.environ
+    for name, url in env.items():
+        for suffix in ("REST_API_URL", "REDIS_REST_URL"):
+            if name.endswith(suffix) and url.startswith("https://"):
+                token = env.get(name[: -len("URL")] + "TOKEN")
+                if token:
+                    return url, token
+    for name, url in env.items():   # repli : rediss://default:MOTDEPASSE@hote:6379 (le mot de passe sert de jeton REST)
+        if name.endswith("REDIS_URL") or name.endswith("KV_URL"):
+            m = re.match(r"^rediss?://[^:]*:([^@]+)@([^:/]+)", url or "")
+            if m and "upstash.io" in m.group(2):
+                return "https://" + m.group(2), m.group(1)
+    return None, None
+
+
 def store():
     global _STORE
     if _STORE is None:
-        url = os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL")
-        token = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+        url, token = redis_credentials()
         if url and token:
             _STORE = RedisStore(url, token)
         elif os.environ.get("VERCEL"):
-            raise ApiError("Base de données non connectée : ajoutez Upstash Redis au projet Vercel (voir LISEZMOI).", 503)
+            seen = sorted(n for n in os.environ if re.search(r"REDIS|KV|UPSTASH", n))
+            raise ApiError("Base de données non connectée : ajoutez Upstash Redis au projet Vercel puis redéployez (voir LISEZMOI)."
+                           + (" Variables trouvées : " + ", ".join(seen) if seen else " Aucune variable Redis trouvée."), 503)
         else:
             _STORE = FileStore(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "db.json"))
     return _STORE
