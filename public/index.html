@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Caffe Bella Vista — Commander en ligne</title>
 <meta name="description" content="Menu du jour de Caffe Bella Vista. Commandez en 1 minute, payez avec Wave, Orange Money ou à la livraison.">
-<meta name="theme-color" content="#0e3a4a">
+<meta name="theme-color" content="#123b4a">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:title" content="Caffe Bella Vista — Commander en ligne">
+<meta property="og:description" content="Le menu du jour, livré chez vous à Dakar. Paiement Wave, Orange Money ou à la livraison.">
+<meta property="og:image" content="/img/logo-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top">
+<header class="top" id="top">
   <a class="brand" href="#">
-    <span class="logo">BV</span>
+    <img class="logo" src="/img/logo.webp" width="40" height="40" alt="">
     <span><b id="r-name">Caffe Bella Vista</b><small id="r-open"><span class="dot"></span>Ouvert</small></span>
   </a>
   <a class="icon-btn" id="r-call" href="#" aria-label="Appeler le restaurant">
@@ -23,22 +31,52 @@
 </header>
 
 <main id="shop">
-  <section class="hero">
-    <div class="wrap hero-head">
-      <div class="hero-date" id="today-date"></div>
-      <h1>Le menu <em>du jour</em><br>est servi.</h1>
+  <section class="vista" id="vista" aria-label="Accueil">
+    <svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop class="s1" offset="0"/><stop class="s2" offset=".55"/><stop class="s3" offset=".86"/>
+        </linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop class="w1" offset="0"/><stop class="w2" offset="1"/></linearGradient>
+      </defs>
+      <rect width="400" height="300" fill="url(#sky)"/>
+      <g class="stars"><circle cx="160" cy="40" r="1.2"/><circle cx="214" cy="22" r="1"/><circle cx="250" cy="62" r="1.4"/><circle cx="300" cy="30" r="1"/><circle cx="352" cy="58" r="1.2"/><circle cx="190" cy="88" r=".9"/><circle cx="380" cy="18" r="1"/><circle cx="276" cy="100" r=".8"/></g>
+      <g class="sun"><circle cx="236" cy="206" r="78" fill="url(#glow)"/><circle cx="236" cy="206" r="32" class="disc"/></g>
+      <rect y="208" width="400" height="92" fill="url(#sea)"/>
+      <path class="shine" d="M200 218h72M210 228h52M218 238h36M224 248h24"/>
+      <path class="wave a" d="M0 246c30-7 50-7 80 0s50 7 80 0 50-7 80 0 50 7 80 0 50-7 80 0v54H0z"/>
+      <path class="wave b" d="M0 266c25-6 45-6 70 0s45 6 70 0 45-6 70 0 45 6 70 0 45-6 70 0 45 6 50 0v34H0z"/>
+      <g class="phare">
+        <path d="M300 222c14-20 30-31 50-34 18-3 34 4 50 12v22z"/>
+        <rect x="353" y="150" width="10" height="40" rx="2"/>
+        <path d="M350 150h16l-3-8h-10z"/>
+        <circle class="lamp" cx="358" cy="146" r="3"/>
+      </g>
+    </svg>
+    <div class="vista-inner wrap">
+      <picture class="medal"><source srcset="/img/logo.webp" type="image/webp"><img src="/img/logo.png" width="120" height="120" alt="Café Bella Vista"></picture>
+      <p class="hello" lang="wo">Dalal ak jàmm</p>
+      <h1 id="greet">Bonsoir Dakar.</h1>
+      <p class="lede" id="lede"></p>
     </div>
-    <div class="wrap today-strip" id="today"></div>
   </section>
 
   <div class="wrap">
+    <article class="feature" id="feature"></article>
+    <ul class="promises" id="promises"></ul>
     <div id="live-banner"></div>
     <div id="again-banner"></div>
+    <section class="also" id="also-wrap">
+      <h2>Aussi au menu aujourd'hui</h2>
+      <div class="today-strip" id="today"></div>
+    </section>
   </div>
+
 
   <nav class="cats" id="cats"></nav>
   <div class="wrap" id="list"></div>
-  <p class="foot" id="foot"></p>
+  <footer class="foot"><img src="/img/logo.webp" width="64" height="64" alt="" loading="lazy"><p id="foot"></p></footer>
   <div class="spacer"></div>
 </main>
 

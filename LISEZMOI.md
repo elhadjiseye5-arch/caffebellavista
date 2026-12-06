@@ -48,6 +48,14 @@ Ouvrez ensuite http://localhost:8080. En local, les données sont enregistrées 
 - **À la livraison** (choix par défaut) : le livreur encaisse le client, garde ses frais et reverse le reste. L'onglet *Caisse livreurs* calcule ce que chaque livreur doit. On appuie sur « Versement reçu » quand l'argent est remis.
 - **Wave / Orange Money** : le client voit le montant et le numéro (ou le lien Wave), paie, puis appuie sur « J'ai payé ». Le gérant vérifie et confirme avec « Paiement reçu ».
 
+## La page d'accueil
+
+- Le **logo** (dossier `public/img/`) apparaît en grand dans l'accueil, dans la barre du haut quand on fait défiler la page, dans l'onglet du navigateur et sur l'écran d'accueil du téléphone.
+- Le ciel de l'accueil suit l'heure : jour, coucher de soleil (17 h – 19 h), puis nuit étoilée avec le phare des Mamelles allumé.
+- Le premier plat coché « Plat du jour » est mis en vedette dans l'assiette. Les autres apparaissent dans « Aussi au menu aujourd'hui ».
+- Dans *Réglages*, vous pouvez changer le **délai de livraison affiché** et ajouter une **photo d'accueil**, qui remplace alors le dessin de la mer.
+- Le nombre de commandes du jour s'affiche à partir de 3 commandes.
+
 ## Bon à savoir
 
 - L'écran gérant se met à jour **toutes les 6 secondes** et sonne à chaque nouvelle commande. Touchez une fois le bandeau jaune pour activer la sonnerie : c'est une règle des navigateurs.

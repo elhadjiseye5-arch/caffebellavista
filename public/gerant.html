@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gérant — Caffe Bella Vista</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0e3a4a">
+<meta name="theme-color" content="#123b4a">
+<link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="stylesheet" href="/style.css">
 <style>
 body{background:#efe6d8}
@@ -114,7 +115,7 @@ function ding(){
 
 // ---------- connexion
 function login(err){
-  $("#app").innerHTML='<div class="login"><div class="logo" style="width:64px;height:64px;font-size:26px;margin:0 auto 12px;color:#fff">BV</div>'+
+  $("#app").innerHTML='<div class="login"><img class="logo" src="/img/logo.webp" alt="Café Bella Vista" style="width:120px;height:120px;margin:0 auto 12px;box-shadow:0 10px 30px -10px rgba(76,44,27,.5)">'+
   '<h1 class="serif" style="font-weight:600">Espace gérant</h1>'+(err?'<div class="err">'+esc(err)+'</div>':'')+
   '<input class="field" id="pin" type="password" inputmode="numeric" placeholder="••••" autofocus><button class="btn block dark" id="go">Entrer</button>'+
   '<p class="muted" style="font-size:13px">Code par défaut : 1234 — changez-le dans Réglages.</p></div>';
@@ -154,7 +155,7 @@ function connect(){
 function renderHeader(){
   var n=D.orders.filter(function(o){return o.status==="nouvelle"}).length;
   var T=[["orders","Commandes",n],["cash","Caisse livreurs"],["menu","Menu du jour"],["zones","Zones & tarifs"],["drivers","Livreurs"],["settings","Réglages"]];
-  $("#hdr").innerHTML='<span class="logo" style="color:#fff">BV</span><nav class="tabs" style="flex:1">'+T.map(function(t){
+  $("#hdr").innerHTML='<img class="logo" src="/img/logo.webp" width="40" height="40" alt=""><nav class="tabs" style="flex:1">'+T.map(function(t){
     return '<button data-tab="'+t[0]+'" class="'+(tab===t[0]?"on":"")+'">'+t[1]+(t[2]?'<span class="pill">'+t[2]+'</span>':'')+'</button>'}).join("")+
   '</nav><label class="switch"><input type="checkbox" id="open" '+(D.settings.isOpen?"checked":"")+'>'+(D.settings.isOpen?"Ouvert":"Fermé")+'</label>';
   document.title=(n?"("+n+") ":"")+"Gérant — "+D.settings.name;
@@ -259,7 +260,10 @@ function renderDrivers(){
 function renderSettings(){
   var s=draft.settings,f=function(k,l,ph,type){return '<div><label>'+l+'</label><input class="in" data-s="'+k+'" type="'+(type||"text")+'" value="'+esc(s[k]==null?"":s[k])+'" placeholder="'+(ph||"")+'"></div>'};
   $("#page").innerHTML='<div class="box"><h2>Restaurant</h2><div class="grid2">'+f("name","Nom")+f("slogan","Slogan")+f("phone","Téléphone affiché","+221 77 …")+f("whatsapp","Numéro WhatsApp (avec 221)","221770000000")+
-  f("address","Adresse")+f("hours","Horaires")+f("minOrder","Commande minimum (F)","","number")+f("adminPin","Code PIN gérant","","password")+'</div></div>'+
+  f("address","Adresse")+f("hours","Horaires")+f("minOrder","Commande minimum (F)","","number")+f("deliveryTime","Délai de livraison affiché","35 à 45 min")+f("adminPin","Code PIN gérant","","password")+'</div>'+
+  '<div style="margin-top:14px"><label style="font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px">Photo d\'accueil (facultatif)</label>'+
+  '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">'+(s.heroImage?'<img src="'+esc(s.heroImage)+'" style="width:160px;height:90px;object-fit:cover;border-radius:10px">':'<span class="muted" style="font-size:14px">Sans photo, l\'accueil affiche la vue dessinée sur la mer.</span>')+
+  '<label class="btn ghost small">Choisir une photo<input type="file" accept="image/*" data-hero hidden></label>'+(s.heroImage?'<button class="del" id="no-hero">Retirer</button>':'')+'</div></div></div>'+
   '<div class="box"><h2>Paiements mobiles</h2><p>Avec un compte Wave Business, collez votre lien de paiement marchand : le client l\'ouvre avec le bon montant. Sinon, il voit le numéro et envoie l\'argent lui-même, puis appuie sur « J\'ai payé ». Vous confirmez ensuite le paiement sur la commande.</p><div class="grid2">'+
   f("waveLink","Lien de paiement Wave Business","https://pay.wave.com/m/…")+f("waveNumber","Numéro Wave affiché")+f("omNumber","Numéro Orange Money")+f("omUssd","Code USSD Orange Money","#144#")+
   '</div><label class="checks" style="margin-top:10px"><input type="checkbox" data-s="acceptPrepay"'+(s.acceptPrepay?" checked":"")+'> Proposer le paiement Wave / Orange Money à la commande</label></div>'+
@@ -292,6 +296,7 @@ document.addEventListener("click",function(e){
   else if(d.print)printTicket(o(d.print));
   else if(d.settle){var b=D.balances[d.settle];if(confirm((b.owes>=0?"Confirmer la réception de "+F(b.owes):"Confirmer que vous avez payé "+F(-b.owes)+" au livreur")+" ?"))api("/api/admin/drivers/"+d.settle+"/settle",{}).then(function(){toast("Versement enregistré");refresh()})}
   else if(d.delitem!==undefined){if(confirm("Supprimer ce plat ?")){draft.menu.splice(+d.delitem,1);renderMenu()}}
+  else if(t.id==="no-hero"){draft.settings.heroImage="";renderSettings()}
   else if(d.noimg!==undefined){draft.menu[+d.noimg].image="";renderMenu()}
   else if(t.id==="add-item"){draft.menu.push({name:"",desc:"",price:0,category:draft.categories[0]||"",emoji:"🍽️",image:"",today:false,available:true});renderMenu()}
   else if(t.id==="save-menu"){draft.categories=$("#cats-in").value.split(",").map(function(c){return c.trim()}).filter(Boolean);
@@ -308,6 +313,7 @@ document.addEventListener("change",function(e){
   var t=e.target,d=t.dataset;
   if(t.id==="open"){api("/api/admin/settings",{isOpen:t.checked}).then(function(){toast(t.checked?"Restaurant ouvert":"Restaurant fermé — les commandes sont bloquées");refresh()});return}
   if(d.driver!==undefined){api("/api/admin/orders/"+d.driver,{driverId:t.value||null}).then(function(){refresh()});return}
+  if(d.hero!==undefined){var hf=t.files[0];if(!hf)return;shrink(hf,function(url){api("/api/admin/upload",{file:url}).then(function(r){draft.settings.heroImage=r.url;renderSettings();toast("Photo ajoutée — pensez à enregistrer")}).catch(function(e){toast(e.message)})},1400);return}
   if(d.img!==undefined){var file=t.files[0];if(!file)return;shrink(file,function(url){api("/api/admin/upload",{file:url}).then(function(r){draft.menu[+d.img].image=r.url;renderMenu();toast("Photo ajoutée — pensez à enregistrer")})});return}
 });
 document.addEventListener("input",function(e){
@@ -317,7 +323,7 @@ document.addEventListener("input",function(e){
 document.addEventListener("change",function(e){var t=e.target,d=t.dataset;if(t.type==="checkbox"){if(d.f)draft.menu[+d.i][d.f]=t.checked;if(d.s)draft.settings[d.s]=t.checked}});
 
 // réduit les photos à 900 px avant envoi : le site reste rapide même en 3G
-function shrink(file,cb){var img=new Image(),r=new FileReader();r.onload=function(){img.onload=function(){var s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement("canvas");
+function shrink(file,cb,max){var img=new Image(),r=new FileReader();r.onload=function(){img.onload=function(){var s=Math.min(1,(max||900)/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.78))};img.src=r.result};r.readAsDataURL(file)}
 
 setInterval(function(){if(D&&tab==="orders")renderOrders()},60000); // rafraîchit les chronos

@@ -1,19 +1,22 @@
 /* Caffe Bella Vista — feuille de style commune (aucune police externe : chargement instantané en 3G) */
 :root{
-  --sea:#0e3a4a;        /* l'océan de la corniche */
-  --sea-2:#15566b;
-  --sun:#e8613c;        /* terre cuite / coucher de soleil */
-  --sun-2:#c94a27;
-  --sand:#f7efe3;       /* sable */
-  --card:#fffaf3;
-  --ink:#1d1a17;
-  --muted:#6f655b;
-  --line:#e7dccb;
+  --sea:#123b4a;        /* l'océan de la corniche, le soir */
+  --sea-2:#1f6f78;      /* lagon */
+  --sun:#a65a1e;        /* caramel du logo, assombri pour un texte blanc lisible */
+  --sun-2:#8a4815;
+  --brown:#4c2c1b;      /* brun café du logo */
+  --caramel:#b96729;    /* orange du logo */
+  --saffron:#f4a62a;    /* soleil couchant */
+  --sand:#f2f6f4;       /* écume */
+  --card:#ffffff;
+  --ink:#2a1c14;
+  --muted:#5b6d72;
+  --line:#dbe5e2;
   --ok:#1f8a4c;
   --wave:#1dc4ff;
   --om:#ff7900;
   --radius:18px;
-  --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,ui-serif,serif;
+  --serif: "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
@@ -31,9 +34,12 @@ img{display:block;max-width:100%}
 /* ---------- en-tête */
 .top{position:sticky;top:0;z-index:20;background:var(--sea);color:#fff;
   display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
-.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none}
-.logo{width:38px;height:38px;border-radius:50%;background:var(--sun);display:grid;place-items:center;
-  font-family:var(--serif);font-weight:700;font-size:17px;letter-spacing:-.5px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none;transition:opacity .25s}
+.top.over .brand{opacity:0;pointer-events:none}
+.top{transition:background .25s}
+body.home .top{position:fixed;left:0;right:0}
+.top.over{background:transparent}
+.logo{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .brand b{font-family:var(--serif);font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand > span:last-child{min-width:0}
@@ -43,33 +49,84 @@ img{display:block;max-width:100%}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#46d483;margin-right:5px;vertical-align:1px}
 .dot.off{background:#ff6b6b}
 
-/* ---------- héros "menu du jour" */
-.hero{background:linear-gradient(180deg,var(--sea) 0,var(--sea) 62%,var(--sand) 62%);color:#fff;padding:18px 0 6px;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;left:-10%;right:-10%;top:52%;height:60px;
-  background:radial-gradient(60px 18px at 50% 0,var(--sand) 98%,transparent) 0 0/120px 30px repeat-x;opacity:.0}
-.hero-head{padding:0 16px 12px}
-.hero-date{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.hero h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.05;margin:4px 0 0}
-.hero h1 em{color:#ffb38f;font-style:italic}
+/* ---------- accueil : la vue sur la mer */
+.vista{position:relative;color:#fff;background:var(--sea) center/cover no-repeat;overflow:hidden;min-height:520px;display:flex;align-items:flex-start}
+.vista .scene{position:absolute;inset:0;width:100%;height:100%}
+.vista.photo .scene{display:none}
+.vista.photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,59,74,.15) 0,rgba(18,59,74,.55) 55%,rgba(18,59,74,.9) 100%)}
+.vista-inner{position:relative;z-index:1;padding:76px 20px 170px;width:100%}
+.medal img{width:112px;height:112px;border-radius:50%;background:#fff;display:block;margin:0 0 16px;
+  box-shadow:0 0 0 5px rgba(255,255,255,.22),0 18px 40px -12px rgba(0,0,0,.55)}
+.hello{margin:0 0 6px;font-size:15px;font-weight:600;color:#ffe2ad;letter-spacing:.01em}
+.vista h1{font-family:var(--serif);font-weight:800;font-size:clamp(38px,11vw,64px);line-height:.95;letter-spacing:-.03em;margin:0;max-width:11ch;text-wrap:balance;
+  text-shadow:0 2px 24px rgba(10,30,40,.35)}
+.lede{margin:12px 0 0;font-size:17px;line-height:1.45;max-width:34ch;color:#eef6f5;text-shadow:0 1px 10px rgba(10,30,40,.4)}
+/* ciel selon l'heure */
+.vista .s1{stop-color:#123b4a}.vista .s2{stop-color:#7a3f6b}.vista .s3{stop-color:#f4a62a}
+.vista .w1{stop-color:#1f6f78}.vista .w2{stop-color:#123b4a}
+.vista .disc{fill:#ffcf6b}
+.vista .sun{transform-box:fill-box;transform-origin:center;transition:transform .6s}
+.vista .shine{stroke:#ffd98a;stroke-width:2.5;stroke-linecap:round;opacity:.7}
+.vista .wave.a{fill:#1a5a66;opacity:.9}.vista .wave.b{fill:#123b4a}
+.vista .phare{fill:#0e2f3b}.vista .lamp{fill:#ffe9a8}
+.vista .stars{fill:#fff;opacity:0}.vista.night .stars{opacity:.85}
+.vista.day .s1{stop-color:#1d6f86}.vista.day .s2{stop-color:#3f97a8}.vista.day .s3{stop-color:#f3cf86}
+.vista.day .sun{transform:translate(100px,-140px) scale(.8)}
+.vista.day .lede,.vista.day h1{text-shadow:0 2px 18px rgba(8,40,52,.55)}.vista.day .disc{fill:#fff1c2}.vista.day .shine{opacity:.25}
+.vista.day .w1{stop-color:#2a93a0}.vista.day .wave.a{fill:#1f7a86}.vista.day .wave.b{fill:#17606d}.vista.day .phare{fill:#174c59}.vista.day .lamp{opacity:0}
+.vista.night .s1{stop-color:#0d2735}.vista.night .s2{stop-color:#1a4658}.vista.night .s3{stop-color:#3d6a78}
+.vista.night .sun{transform:translate(60px,-110px) scale(.6)}.vista.night .disc{fill:#f6f1de}.vista.night .shine{opacity:.35;stroke:#f6f1de}
+.vista.night .lamp{filter:drop-shadow(0 0 6px #ffe9a8)}
+@media (prefers-reduced-motion:no-preference){
+  .vista .sun{animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{translate:0 26px;opacity:.4}}
+  .vista.night .lamp{animation:blink 3.2s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.35}}
+}
+
+/* ---------- plat vedette, servi dans l'assiette */
+.feature{position:relative;z-index:2;margin:-70px 14px 0;background:var(--card);border-radius:28px;padding:18px;
+  box-shadow:0 20px 50px -18px rgba(18,59,74,.45);display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
+.plate{width:132px;height:132px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;
+  box-shadow:0 0 0 8px #f6efe2,0 0 0 9px #e9dfcd,0 14px 24px -8px rgba(0,0,0,.35);margin:6px}
+.plate img{width:100%;height:100%;object-fit:cover}
+.plate .emo{font-size:64px}
+.feature-tag{margin:0 0 2px;font-size:14px;font-weight:700;color:var(--caramel)}
+.feature h2{color:var(--brown);font-family:var(--serif);font-weight:800;font-size:26px;line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.feature-body > p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.feature-cta{width:100%;min-height:52px;font-size:16px}
+.feature-row{display:flex;gap:8px;align-items:center}
+.feature-go{flex:1;min-height:44px;background:var(--sea)}
+@media (max-width:420px){
+  .feature{grid-template-columns:1fr;text-align:left;padding-top:0}
+  .plate{width:150px;height:150px;margin:-60px auto 4px}
+  .plate .emo{font-size:72px}
+}
+
+/* ---------- ce qui rassure */
+.promises{list-style:none;margin:18px 16px 6px;padding:0;display:grid;gap:10px}
+.promises li{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.35}
+.promises svg{width:34px;height:34px;flex:none;padding:7px;border-radius:50%;background:#e3efee;stroke:var(--sea-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.promises li:first-child svg{background:#f6e6d6;stroke:var(--sun)}
+
+/* ---------- autres plats du jour */
+.also h2{color:var(--brown);font-family:var(--serif);font-weight:700;font-size:20px;margin:18px 16px 8px;letter-spacing:-.01em}
 .today-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 14px;scrollbar-width:none}
 .today-strip::-webkit-scrollbar{display:none}
-.today-card{scroll-snap-align:start;flex:0 0 78%;max-width:320px;background:var(--card);color:var(--ink);border-radius:var(--radius);
-  overflow:hidden;box-shadow:0 10px 30px rgba(14,58,74,.25);display:flex;flex-direction:column}
+.today-card{scroll-snap-align:start;flex:0 0 72%;max-width:280px;background:var(--card);color:var(--ink);border-radius:20px;
+  overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
 .today-card .ph{aspect-ratio:16/10}
-.today-card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.today-card h3{margin:0;font-family:var(--serif);font-size:20px;font-weight:600}
+.today-card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.today-card h3{margin:0;font-size:17px}
 .today-card p{margin:0;font-size:14px;color:var(--muted);flex:1}
 .today-card .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 
 /* visuels : photo ou repli coloré avec emoji (aucune image = page ultra-légère) */
-.ph{background:linear-gradient(135deg,#f3c9a5,#e8613c);display:grid;place-items:center;position:relative;overflow:hidden}
+.ph{background:#e3efee;display:grid;place-items:center;position:relative;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.ph .emo{font-size:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
-.ph.c1{background:linear-gradient(135deg,#f6d7a7,#d98b3a)}
-.ph.c2{background:linear-gradient(135deg,#bfe2d8,#2f8a7a)}
-.ph.c3{background:linear-gradient(135deg,#f4b8a4,#b8432b)}
-.ph.c4{background:linear-gradient(135deg,#c9d8f0,#3e6aa8)}
-.ph.c5{background:linear-gradient(135deg,#f1d0e1,#a24a7c)}
+.ph .emo{font-size:40px;width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 .18em rgba(255,255,255,.55),0 8px 14px -6px rgba(0,0,0,.3)}
+.ph.c1{background:#fbe3b8}.ph.c2{background:#d3ece8}.ph.c3{background:#f8d5df}.ph.c4{background:#dbe6f3}.ph.c5{background:#e6e0f2}
 
 /* ---------- boutons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 18px;font-weight:700;
@@ -103,19 +160,19 @@ img{display:block;max-width:100%}
 
 /* ---------- liste */
 .section{padding:8px 16px 4px}
-.section h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:16px 0 8px}
+.section h2{font-family:var(--serif);font-weight:800;font-size:24px;margin:16px 0 8px;color:var(--brown);letter-spacing:-.01em}
 .item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:var(--radius);padding:10px;margin-bottom:10px;border:1px solid var(--line)}
 .item .ph{width:84px;height:84px;border-radius:14px;flex:none}
-.item .ph .emo{font-size:34px}
+.item .ph .emo{font-size:30px}
 .item .info{flex:1;min-width:0}
 .item h3{margin:0 0 2px;font-size:16px}
 .item p{margin:0 0 6px;font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#ffe3d6;color:var(--sun-2);padding:3px 7px;border-radius:6px}
+.badge{display:inline-block;font-size:12px;font-weight:700;background:#f6e6d6;color:var(--sun-2);padding:3px 8px;border-radius:6px}
 
 /* ---------- barre panier */
 .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));
   background:linear-gradient(180deg,transparent,rgba(247,239,227,.95) 30%)}
-.cartbar .btn{width:100%;max-width:736px;margin:0 auto;display:flex;justify-content:space-between;padding:14px 20px;font-size:17px;box-shadow:0 10px 30px rgba(232,97,60,.4)}
+.cartbar .btn{width:100%;max-width:736px;margin:0 auto;display:flex;justify-content:space-between;padding:14px 20px;font-size:17px;box-shadow:0 10px 30px rgba(166,90,30,.35)}
 .cartbar .count{background:rgba(255,255,255,.25);border-radius:999px;padding:2px 10px;margin-right:6px}
 .spacer{height:110px}
 
@@ -138,7 +195,7 @@ img{display:block;max-width:100%}
 .zones{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:260px;overflow:auto}
 .zones button{text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:600;line-height:1.2}
 .zones button small{display:block;font-weight:500;color:var(--muted);margin-top:3px}
-.zones button.on{border-color:var(--sun);background:#fff1ea}
+.zones button.on{border-color:var(--sun);background:#f8ece0}
 .helpers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .helper{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;font-weight:700;font-size:14.5px;display:flex;gap:10px;align-items:center}
 .helper .ic{font-size:22px}
@@ -164,7 +221,7 @@ img{display:block;max-width:100%}
 .track h1{font-family:var(--serif);font-weight:600;font-size:30px;margin:2px 0 16px;line-height:1.1}
 .road{position:relative;background:var(--sea);color:#fff;border-radius:22px;padding:20px 18px 16px;overflow:hidden}
 .road .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);margin:16px 0 18px;position:relative}
-.road .fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#ffb38f,var(--sun));transition:width .8s}
+.road .fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--saffron);transition:width .8s}
 .road .moto{position:absolute;top:-22px;font-size:28px;transition:left .8s;transform:translateX(-50%) scaleX(-1)}
 .road ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:12px}
 .road li{opacity:.45}
@@ -177,9 +234,16 @@ img{display:block;max-width:100%}
 .timeline li::before{content:"";position:absolute;left:-6px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--sun)}
 
 /* ---------- pied */
-.foot{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px 10px}
+.foot{text-align:center;color:var(--muted);font-size:14px;padding:28px 16px 10px}
+.foot img{margin:0 auto 8px;border-radius:50%;background:#fff;box-shadow:0 4px 14px -6px rgba(76,44,27,.4)}
+.foot p{margin:0}
 
 @media (min-width:720px){
-  .today-card{flex-basis:46%}
-  .hero h1{font-size:40px}
+  .today-card{flex-basis:40%}
+  .vista{min-height:560px}
+  .vista-inner{padding-top:90px}
+  .medal img{width:136px;height:136px}
+  .feature{margin:-90px auto 0;max-width:640px;grid-template-columns:180px 1fr;padding:24px}
+  .plate{width:170px;height:170px}.plate .emo{font-size:84px}
 }
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}

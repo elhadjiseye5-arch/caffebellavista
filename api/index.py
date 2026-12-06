@@ -107,6 +107,9 @@ class RedisStore:
     def unsettled_orders(self):
         return self._many(self.cmd("SMEMBERS", "bv:unsettled"))
 
+    def count_since(self, since_ms):
+        return int(self.cmd("ZCOUNT", "bv:idx", since_ms, "+inf"))
+
     # -- versements des livreurs
     def add_settlement(self, s):
         self.pipe(["LPUSH", "bv:settlements", json.dumps(s, ensure_ascii=False)], ["LTRIM", "bv:settlements", 0, 199])
@@ -178,6 +181,10 @@ class FileStore:
             L = sorted((o for o in self._load()["orders"].values() if o["createdAt"] >= since_ms), key=lambda o: o["createdAt"])
             return L[-limit:]
 
+    def count_since(self, since_ms):
+        with self.LOCK:
+            return sum(1 for o in self._load()["orders"].values() if o["createdAt"] >= since_ms)
+
     def unsettled_orders(self):
         with self.LOCK:
             return [o for o in self._load()["orders"].values()
@@ -238,7 +245,7 @@ def store():
 def public_settings(s):
     return {k: s.get(k) for k in ("name", "slogan", "phone", "whatsapp", "address", "hours", "isOpen",
                                   "waveLink", "waveNumber", "omNumber", "omUssd", "acceptPrepay",
-                                  "heroImage", "minOrder")}
+                                  "heroImage", "minOrder", "deliveryTime")}
 
 
 def order_public(o, cfg):
@@ -381,7 +388,7 @@ def admin_save(kind, data, cfg):
         cfg["drivers"] = out
     elif kind == "settings":
         for k in ("name", "slogan", "phone", "whatsapp", "address", "hours", "isOpen", "waveLink", "waveNumber",
-                  "omNumber", "omUssd", "acceptPrepay", "heroImage", "minOrder", "adminPin"):
+                  "omNumber", "omUssd", "acceptPrepay", "heroImage", "minOrder", "adminPin", "deliveryTime"):
             if k in data:
                 cfg["settings"][k] = data[k]
         if not str(cfg["settings"].get("adminPin", "")).strip():
@@ -481,7 +488,8 @@ class handler(BaseHTTPRequestHandler):
         if p == "/api/public":
             return self.send_json({"settings": public_settings(cfg["settings"]),
                                    "menu": [x for x in cfg["menu"] if x.get("available", True)],
-                                   "categories": cfg["categories"], "zones": cfg["zones"]})
+                                   "categories": cfg["categories"], "zones": cfg["zones"],
+                                   "todayCount": store().count_since(int(time.time() // 86400) * 86400000)})
         m = re.match(r"^/api/orders/(\w+)$", p)
         if m:
             o = store().get_order(m.group(1))
@@ -574,7 +582,7 @@ def default_config():
 SEED_JSON = r"""{
  "settings": {
   "name": "Caffe Bella Vista",
-  "slogan": "La cuisine qui fait voyager, livrée chez vous à Dakar",
+  "slogan": "Le menu du jour, cuisiné ce matin",
   "phone": "+221 77 000 00 00",
   "whatsapp": "221770000000",
   "address": "Dakar, Sénégal",
@@ -587,6 +595,7 @@ SEED_JSON = r"""{
   "acceptPrepay": true,
   "heroImage": "",
   "minOrder": 2000,
+  "deliveryTime": "35 à 45 min",
   "adminPin": "1234"
  },
  "categories": [

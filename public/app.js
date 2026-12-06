@@ -3,6 +3,7 @@
   "use strict";
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var S = { settings: {}, menu: [], categories: [], zones: [], cart: {}, form: load("bv_client") || {} };
+  var medalVisible = true;
   var voiceData = null, recorder = null, recTimer = null, trackTimer = null;
 
   // ---------------------------------------------------------------- utilitaires
@@ -24,28 +25,75 @@
   function waLink(text) { return "https://wa.me/" + String(S.settings.whatsapp || "").replace(/\D/g, "") + "?text=" + encodeURIComponent(text); }
 
   // ---------------------------------------------------------------- rendu boutique
-  function control(m) { return '<span class="ctl" data-ctl="' + m.id + '">' + controlInner(m) + "</span>"; }
-  function controlInner(m) {
+  function control(m, big) { return '<span class="ctl" data-ctl="' + m.id + '"' + (big ? ' data-big="1"' : "") + ">" + controlInner(m, big) + "</span>"; }
+  function controlInner(m, big) {
     var q = S.cart[m.id] || 0;
+    if (big) {
+      if (!q) return '<button class="btn feature-cta" data-add="' + m.id + '">Ajouter au panier · ' + F(m.price) + "</button>";
+      return '<div class="feature-row"><div class="stepper"><button data-sub="' + m.id + '" aria-label="Retirer">−</button><span>' + q +
+        '</span><button data-add="' + m.id + '" aria-label="Ajouter">+</button></div><button class="btn feature-go" id="open-checkout2">Commander</button></div>';
+    }
     if (!q) return '<button class="add" data-add="' + m.id + '" aria-label="Ajouter ' + esc(m.name) + '">+</button>';
     return '<div class="stepper"><button data-sub="' + m.id + '" aria-label="Retirer">−</button><span>' + q + '</span><button data-add="' + m.id + '" aria-label="Ajouter">+</button></div>';
+  }
+  function plate(m) {
+    return '<div class="plate">' + (m.image ? '<img src="' + esc(m.image) + '" alt="' + esc(m.name) + '">' : '<span class="emo">' + esc(m.emoji || "🍽️") + "</span>") + "</div>";
+  }
+
+  // Accueil : le ciel et le message suivent l'heure de Dakar
+  function renderWelcome() {
+    var s = S.settings, h = new Date().getHours();
+    var mood = h >= 6 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night";
+    var v = $("#vista");
+    v.className = "vista " + mood + (s.heroImage ? " photo" : "");
+    v.style.backgroundImage = s.heroImage ? "url('" + s.heroImage.replace(/'/g, "") + "')" : "";
+    var greet = h < 11 && h >= 5 ? "Bonjour Dakar." : h < 15 && h >= 11 ? "C'est l'heure du déjeuner." : h < 18 && h >= 15 ? "Une petite faim ?" : "Bonsoir Dakar.";
+    $("#greet").textContent = s.isOpen ? greet : "On se retrouve bientôt.";
+    var eta = s.deliveryTime || "35 à 45 min";
+    $("#lede").textContent = s.isOpen
+      ? "Le menu du jour est prêt. On vous le livre en " + eta + "."
+      : "Le restaurant est fermé pour le moment. " + (s.hours ? "Horaires : " + s.hours + "." : "");
+
+    var today = S.menu.filter(function (m) { return m.today; });
+    var star = today[0];
+    $("#feature").innerHTML = star ? plate(star) +
+      '<div class="feature-body"><p class="feature-tag">Le plat du jour</p><h2>' + esc(star.name) + "</h2><p>" + esc(star.desc) + "</p>" +
+      (s.isOpen ? control(star, true) : '<p class="price">' + F(star.price) + "</p>") + "</div>" : "";
+    $("#feature").classList.toggle("hidden", !star);
+
+    var fees = S.zones.map(function (z) { return z.fee; }), minFee = fees.length ? Math.min.apply(null, fees) : 0;
+    var P = [
+      ["pay", "Wave, Orange Money ou espèces à la livraison"],
+      ["user", "Aucun compte à créer : votre prénom et votre numéro suffisent"],
+      ["moto", "Livraison dans " + S.zones.length + " quartiers de Dakar, à partir de " + F(minFee)]
+    ];
+    if (S.todayCount >= 3) P.unshift(["heart", S.todayCount + " commandes servies aujourd'hui"]);
+    var ICON = {
+      pay: '<path d="M3 7h18v10H3z M3 10h18 M7 14h3"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+      moto: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l2-6h-4l-2-3H8 M17 11l1 6"/>',
+      heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'
+    };
+    $("#promises").innerHTML = P.map(function (x) {
+      return '<li><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[x[0]] + "</svg><span>" + esc(x[1]) + "</span></li>";
+    }).join("");
+
+    var others = today.slice(1);
+    $("#also-wrap").classList.toggle("hidden", !others.length);
+    $("#today").innerHTML = others.map(function (m) {
+      return '<article class="today-card">' + visual(m) + '<div class="body"><h3>' + esc(m.name) + "</h3><p>" + esc(m.desc) + "</p>" +
+        '<div class="row"><span class="price">' + F(m.price) + "</span>" + control(m) + "</div></div></article>";
+    }).join("");
   }
 
   function renderShop() {
     var s = S.settings;
     $("#r-name").textContent = s.name;
-    $("#r-open").innerHTML = s.isOpen ? '<span class="dot"></span>Ouvert · ' + esc(s.hours || "") : '<span class="dot off"></span>Fermé pour le moment';
+    $("#r-open").innerHTML = s.isOpen ? '<span class="dot"></span>Ouvert maintenant' : '<span class="dot off"></span>Fermé pour le moment';
     $("#r-call").href = "tel:" + String(s.phone || "").replace(/\s/g, "");
     $("#r-wa").href = waLink("Bonjour " + s.name + " 👋");
-    $("#today-date").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    $("#foot").innerHTML = esc(s.name) + " · " + esc(s.address || "") + "<br>" + esc(s.hours || "");
-
-    var today = S.menu.filter(function (m) { return m.today; });
-    $("#today").innerHTML = today.map(function (m) {
-      return '<article class="today-card">' + visual(m) +
-        '<div class="body"><span class="badge">Plat du jour</span><h3>' + esc(m.name) + "</h3><p>" + esc(m.desc) + "</p>" +
-        '<div class="row"><span class="price">' + F(m.price) + "</span>" + control(m) + "</div></div></article>";
-    }).join("") || '<p style="padding:0 16px">Le chef prépare le menu du jour…</p>';
+    $("#foot").innerHTML = esc(s.name) + "<br>" + esc(s.address || "") + "<br>" + esc(s.hours || "");
+    renderWelcome();
 
     var cats = S.categories.filter(function (c) { return S.menu.some(function (m) { return m.category === c; }); });
     $("#cats").innerHTML = cats.map(function (c, i) { return '<button data-cat="' + esc(c) + '"' + (i ? "" : ' class="on"') + ">" + esc(c) + "</button>"; }).join("");
@@ -81,7 +129,7 @@
     if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(50, q);
     if (navigator.vibrate) navigator.vibrate(12);
     var m = itemById(id);
-    document.querySelectorAll('[data-ctl="' + id + '"]').forEach(function (el) { el.innerHTML = controlInner(m); });
+    document.querySelectorAll('[data-ctl="' + id + '"]').forEach(function (el) { el.innerHTML = controlInner(m, el.dataset.big === "1"); });
     renderCartbar(); renderBanners();
     if (!$("#sheet").classList.contains("hidden")) { if (cartCount()) { readForm(); renderCheckout(); } else closeCheckout(); }
   }
@@ -263,7 +311,9 @@
 
   function route() {
     var m = location.hash.match(/^#suivi\/(\w+)\/([\w-]+)/);
-    if (m) return showTrack(m[1], m[2]);
+    document.body.classList.toggle("home", !m);
+    $("#top").classList.toggle("over", !m && medalVisible);
+    if (m) { $("#top").classList.remove("over"); return showTrack(m[1], m[2]); }
     clearInterval(trackTimer);
     $("#trackview").classList.add("hidden"); $("#shop").classList.remove("hidden");
     renderShop();
@@ -286,14 +336,21 @@
     else if (t.id === "gps") askGps();
     else if (t.id === "voice") toggleVoice();
     else if (t.id === "submit") submit();
-    else if (t.id === "open-checkout") openCheckout();
+    else if (t.id === "open-checkout" || t.id === "open-checkout2") openCheckout();
     else if (t.id === "again") { var p = load("bv_last_cart") || {}; Object.keys(p).forEach(function (k) { if (itemById(k)) S.cart[k] = p[k]; }); renderShop(); openCheckout(); }
   });
   $("#sheet").addEventListener("click", function (e) { if (e.target.id === "sheet") closeCheckout(); });
   window.addEventListener("hashchange", route);
+  // barre du haut transparente tant que la grande médaille du logo est visible
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (e) {
+      medalVisible = e[0].isIntersecting;
+      $("#top").classList.toggle("over", medalVisible && document.body.classList.contains("home"));
+    }, { rootMargin: "-60px 0px 0px 0px" }).observe($(".medal"));
+  }
 
   api("/api/public").then(function (d) {
-    S.settings = d.settings; S.menu = d.menu; S.categories = d.categories; S.zones = d.zones;
+    S.settings = d.settings; S.menu = d.menu; S.categories = d.categories; S.zones = d.zones; S.todayCount = d.todayCount || 0;
     document.title = d.settings.name + " — Commander en ligne";
     if (S.form.zoneId && !S.zones.some(function (z) { return z.id === S.form.zoneId; })) S.form.zoneId = null;
     route();
