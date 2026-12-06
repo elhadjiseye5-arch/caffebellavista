@@ -7,6 +7,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#123b4a">
 <link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="manifest" href="/gerant.webmanifest">
+<link rel="apple-touch-icon" href="/img/gerant-touch.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BV Gérant">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="/style.css">
 <style>
 body{background:#efe6d8}
@@ -329,6 +335,7 @@ function shrink(file,cb,max){var img=new Image(),r=new FileReader();r.onload=fun
 setInterval(function(){if(D&&tab==="orders")renderOrders()},60000); // rafraîchit les chronos
 if(PIN)refresh(true);else login();
 })();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});
 </script>
 </body>
 </html>

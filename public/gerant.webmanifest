@@ -1,0 +1,48 @@
+{
+ "id": "/gerant.html",
+ "name": "Bella Vista — Gérant",
+ "short_name": "BV Gérant",
+ "description": "Commandes, cuisine, menu, livreurs et caisse de Café Bella Vista.",
+ "lang": "fr",
+ "dir": "ltr",
+ "start_url": "/gerant.html",
+ "scope": "/gerant.html",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "any",
+ "background_color": "#f2f6f4",
+ "theme_color": "#4c2c1b",
+ "categories": [
+  "food",
+  "shopping"
+ ],
+ "icons": [
+  {
+   "src": "/img/gerant-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/img/gerant-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

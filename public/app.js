@@ -347,6 +347,53 @@
     }, { rootMargin: "-60px 0px 0px 0px" }).observe($(".medal"));
   }
 
+  // ---------------------------------------------------------------- application installable
+  var installEvt = null;
+  var ua = navigator.userAgent;
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /android/i.test(ua);
+  function installed() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+  function canOffer() { return !installed() && (installEvt || isIOS || isAndroid); }
+  function renderInstall() {
+    var hidden = (load("bv_install_later") || 0) > Date.now();
+    $("#install-card").innerHTML = canOffer() && !hidden ? '<div class="install"><img src="/img/apple-touch-icon.png" alt="">' +
+      '<div class="txt"><b>Installez l\'application</b>Commandez en un geste depuis l\'écran d\'accueil de votre téléphone.</div>' +
+      '<button class="btn" data-install>Installer</button><button class="x" data-install-later aria-label="Plus tard">×</button></div>' : "";
+    $("#install-link").classList.toggle("hidden", !canOffer());
+  }
+  function showInstallHelp() {
+    var share = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg>';
+    var plus = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+    var body = isIOS
+      ? '<ol class="ios-steps"><li><span class="n">1</span>' + share + '<span>Touchez le bouton <b>Partager</b> en bas de Safari (ou en haut sur iPad).</span></li>' +
+        '<li><span class="n">2</span>' + plus + '<span>Faites défiler puis touchez <b>Sur l\'écran d\'accueil</b>.</span></li>' +
+        '<li><span class="n">3</span><img src="/img/apple-touch-icon.png" width="26" height="26" style="border-radius:7px" alt=""><span>Touchez <b>Ajouter</b> : l\'icône Bella Vista apparaît avec vos applications.</span></li></ol>' +
+        '<p class="ios-arrow">Sur iPhone, utilisez Safari pour installer l\'application.</p>'
+      : '<ol class="ios-steps"><li><span class="n">1</span><span>Ouvrez le menu <b>⋮</b> du navigateur (en haut à droite).</span></li>' +
+        '<li><span class="n">2</span><span>Touchez <b>Installer l\'application</b> ou <b>Ajouter à l\'écran d\'accueil</b>.</span></li>' +
+        '<li><span class="n">3</span><span>Confirmez : l\'icône Bella Vista apparaît avec vos applications.</span></li></ol>';
+    $("#panel").innerHTML = '<div class="grab"></div><h2>Installer l\'application <button class="close" data-close aria-label="Fermer">×</button></h2>' + body +
+      '<button class="btn block dark" data-close>J\'ai compris</button>';
+    $("#sheet").classList.remove("hidden");
+  }
+  function doInstall() {
+    if (installEvt) {
+      installEvt.prompt();
+      installEvt.userChoice.then(function () { installEvt = null; renderInstall(); });
+    } else showInstallHelp();
+  }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; renderInstall(); });
+  window.addEventListener("appinstalled", function () { installEvt = null; renderInstall(); });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.install !== undefined || t.id === "install-link") doInstall();
+    if (t.dataset.installLater !== undefined) { save("bv_install_later", Date.now() + 7 * 864e5); renderInstall(); }
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
+  renderInstall();
+
   api("/api/public").then(function (d) {
     S.settings = d.settings; S.menu = d.menu; S.categories = d.categories; S.zones = d.zones; S.todayCount = d.todayCount || 0;
     document.title = d.settings.name + " — Commander en ligne";

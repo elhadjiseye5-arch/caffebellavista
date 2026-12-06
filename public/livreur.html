@@ -7,6 +7,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#123b4a">
 <link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="manifest" href="/livreur.webmanifest">
+<link rel="apple-touch-icon" href="/img/livreur-touch.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BV Livreur">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="/style.css">
 <style>
 .c{background:#fff;border-radius:18px;padding:14px;margin:12px 14px;border:1px solid var(--line)}
@@ -29,7 +35,7 @@ audio{width:100%;margin-top:8px;height:36px}
 <script>
 (function(){
 "use strict";
-var $=function(s){return document.querySelector(s)},K=new URLSearchParams(location.search).get("k")||"",D=null;
+var $=function(s){return document.querySelector(s)},K=new URLSearchParams(location.search).get("k")||localStorage.getItem("bv_driver_key")||"",D=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function F(n){return (n||0).toLocaleString("fr-FR").replace(/ | /g," ")+" F"}
 function tel(p){return "tel:"+String(p||"").replace(/\s/g,"")}
@@ -37,7 +43,7 @@ function toCollect(o){return o.payment==="cash"||o.paymentState!=="payee"?o.tota
 function load(){
   fetch("/api/driver?k="+encodeURIComponent(K)).then(function(r){return r.json()}).then(function(d){
     if(d.error){$("#app").innerHTML='<p class="c">'+esc(d.error)+'. Demandez votre lien au gérant.</p>';return}
-    D=d;render();
+    localStorage.setItem("bv_driver_key",K);D=d;render();
   }).catch(function(){});
 }
 function render(){
@@ -68,6 +74,7 @@ document.addEventListener("click",function(e){
 });
 load();setInterval(load,20000);
 })();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});
 </script>
 </body>
 </html>

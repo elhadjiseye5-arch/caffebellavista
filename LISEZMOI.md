@@ -56,6 +56,25 @@ Ouvrez ensuite http://localhost:8080. En local, les données sont enregistrées 
 - Dans *Réglages*, vous pouvez changer le **délai de livraison affiché** et ajouter une autre **photo d'accueil**, qui remplace alors la photo par défaut.
 - Le nombre de commandes du jour s'affiche à partir de 3 commandes.
 
+## Application sur téléphone et ordinateur
+
+Le site s'installe comme une vraie application, sans passer par Play Store ni App Store. Elle a son icône, s'ouvre en plein écran et démarre vite, même avec une connexion faible.
+
+| Appareil | Comment installer |
+|---|---|
+| **Android** (Chrome, Samsung Internet, Edge) | Bouton **Installer** sur la page d'accueil, ou menu ⋮ puis **Installer l'application** |
+| **iPhone / iPad** (Safari) | Bouton **Installer** : un petit guide s'affiche. Ensuite : **Partager**, puis **Sur l'écran d'accueil**, puis **Ajouter** |
+| **Windows / Mac** (Edge, Chrome) | Icône d'installation dans la barre d'adresse, ou menu puis **Installer Café Bella Vista** |
+
+Trois applications distinctes, chacune avec sa couleur d'icône :
+- **Bella Vista** (brun) : les clients, depuis `/`
+- **BV Gérant** (caramel) : à installer depuis `/gerant.html`, par exemple sur la tablette de la cuisine
+- **BV Livreur** (bleu) : le livreur ouvre une fois son lien personnel, puis installe. L'application se souvient de son lien.
+
+Sans réseau, l'application affiche quand même le dernier menu. Les commandes, elles, ont toujours besoin d'une connexion.
+
+Après une grosse mise à jour, changez la valeur `VERSION` en haut de `public/sw.js`. Les téléphones remplaceront alors l'ancien cache à leur prochaine ouverture.
+
 ## Bon à savoir
 
 - L'écran gérant se met à jour **toutes les 6 secondes** et sonne à chaque nouvelle commande. Touchez une fois le bandeau jaune pour activer la sonnerie : c'est une règle des navigateurs.

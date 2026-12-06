@@ -16,7 +16,7 @@ spec.loader.exec_module(api)
 
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".js": "application/javascript; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg",
-         ".svg": "image/svg+xml", ".webp": "image/webp", ".ico": "image/x-icon"}
+         ".svg": "image/svg+xml", ".webp": "image/webp", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json"}
 
 
 class DevHandler(api.handler):

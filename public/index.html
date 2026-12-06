@@ -8,6 +8,14 @@
 <meta name="theme-color" content="#123b4a">
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bella Vista">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Bella Vista">
+<meta name="msapplication-TileColor" content="#4c2c1b">
+<meta name="msapplication-TileImage" content="/img/maskable-192.png">
 <meta property="og:title" content="Caffe Bella Vista — Commander en ligne">
 <meta property="og:description" content="Le menu du jour, livré chez vous à Dakar. Paiement Wave, Orange Money ou à la livraison.">
 <meta property="og:image" content="/img/logo-512.png">
@@ -45,6 +53,7 @@
   <div class="wrap">
     <article class="feature" id="feature"></article>
     <ul class="promises" id="promises"></ul>
+    <div id="install-card"></div>
     <div id="live-banner"></div>
     <div id="again-banner"></div>
     <section class="also" id="also-wrap">
@@ -56,7 +65,8 @@
 
   <nav class="cats" id="cats"></nav>
   <div class="wrap" id="list"></div>
-  <footer class="foot"><img src="/img/logo.webp" width="64" height="64" alt="" loading="lazy"><p id="foot"></p></footer>
+  <footer class="foot"><img src="/img/logo.webp" width="64" height="64" alt="" loading="lazy"><p id="foot"></p>
+    <button class="install-link hidden" id="install-link">📲 Installer l'application sur ce téléphone</button></footer>
   <div class="spacer"></div>
 </main>
 
