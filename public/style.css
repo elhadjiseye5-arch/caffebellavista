@@ -1,17 +1,17 @@
 /* Caffe Bella Vista — feuille de style commune (aucune police externe : chargement instantané en 3G) */
 :root{
-  --sea:#123b4a;        /* l'océan de la corniche, le soir */
-  --sea-2:#1f6f78;      /* lagon */
+  --sea:#4c2c1b;        /* brun café du logo (couleur principale) */
+  --sea-2:#a65a1e;      /* caramel du logo */
   --sun:#a65a1e;        /* caramel du logo, assombri pour un texte blanc lisible */
   --sun-2:#8a4815;
   --brown:#4c2c1b;      /* brun café du logo */
   --caramel:#b96729;    /* orange du logo */
   --saffron:#f4a62a;    /* soleil couchant */
-  --sand:#f2f6f4;       /* écume */
+  --sand:#f7f1ea;       /* crème café au lait */
   --card:#ffffff;
   --ink:#2a1c14;
-  --muted:#5b6d72;
-  --line:#dbe5e2;
+  --muted:#6f5b4d;
+  --line:#eadfd3;
   --ok:#1f8a4c;
   --wave:#1dc4ff;
   --om:#ff7900;
@@ -86,7 +86,7 @@ body.home .top{position:fixed;left:0;right:0}
 /* ---------- ce qui rassure */
 .promises{list-style:none;margin:18px 16px 6px;padding:0;display:grid;gap:10px}
 .promises li{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.35}
-.promises svg{width:34px;height:34px;flex:none;padding:7px;border-radius:50%;background:#e3efee;stroke:var(--sea-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.promises svg{width:34px;height:34px;flex:none;padding:7px;border-radius:50%;background:#f6e6d6;stroke:var(--sea-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .promises li:first-child svg{background:#f6e6d6;stroke:var(--sun)}
 
 /* ---------- autres plats du jour */
@@ -102,11 +102,11 @@ body.home .top{position:fixed;left:0;right:0}
 .today-card .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 
 /* visuels : photo ou repli coloré avec emoji (aucune image = page ultra-légère) */
-.ph{background:#e3efee;display:grid;place-items:center;position:relative;overflow:hidden}
+.ph{background:#f3e6da;display:grid;place-items:center;position:relative;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .ph .emo{font-size:40px;width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:50%;background:#fff;
   box-shadow:0 0 0 .18em rgba(255,255,255,.55),0 8px 14px -6px rgba(0,0,0,.3)}
-.ph.c1{background:#fbe3b8}.ph.c2{background:#d3ece8}.ph.c3{background:#f8d5df}.ph.c4{background:#dbe6f3}.ph.c5{background:#e6e0f2}
+.ph.c1{background:#fbe3b8}.ph.c2{background:#f0dcc6}.ph.c3{background:#f8d5df}.ph.c4{background:#ead7c3}.ph.c5{background:#f5e1d3}
 
 /* ---------- boutons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 18px;font-weight:700;
